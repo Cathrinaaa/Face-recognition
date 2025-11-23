@@ -256,12 +256,19 @@ export default function StudentManagement() {
         setCapturedImage(blob)
         const reader = new FileReader()
         reader.onloadend = () => {
-          setImagePreview(reader.result as string)
+          const result = reader.result as string
+          setImagePreview(result)
+          console.log("Image captured and preview set:", result ? "Image data available" : "No image data")
+        }
+        reader.onerror = () => {
+          console.error("Error reading image blob")
+          setMessage("Error processing captured image")
         }
         reader.readAsDataURL(blob)
         stopCamera()
+        setMessage("Photo captured! Review the image below.")
       }
-    }, "image/jpeg")
+    }, "image/jpeg", 0.95)
   }
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -381,7 +388,7 @@ export default function StudentManagement() {
                 onChange={handleFormChange}
                 required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="John"
+                
               />
             </div>
 
@@ -394,7 +401,7 @@ export default function StudentManagement() {
                 onChange={handleFormChange}
                 required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Doe"
+                
               />
             </div>
 
@@ -424,7 +431,7 @@ export default function StudentManagement() {
                 onChange={handleFormChange}
                 required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="john@example.com"
+                
               />
             </div>
 
@@ -455,66 +462,83 @@ export default function StudentManagement() {
             Capture Photo
           </h3>
 
-          <div className="bg-black rounded-lg overflow-hidden shadow-lg border-2 border-gray-300 relative">
-            {/* Video element - always present for ref attachment */}
-            <video 
-              ref={videoRef} 
-              autoPlay 
-              playsInline 
-              muted
-              className={`w-full h-full object-cover bg-black ${cameraActive ? '' : 'hidden'}`}
-              style={{ 
-                transform: 'scaleX(-1)', 
-                minHeight: '300px',
-                width: '100%',
-                height: 'auto',
-                display: cameraActive ? 'block' : 'none',
-                visibility: cameraActive ? 'visible' : 'hidden',
-                opacity: cameraActive ? 1 : 0
-              }}
-              onLoadedMetadata={() => {
-                console.log("Video metadata loaded")
-                if (videoRef.current) {
-                  videoRef.current.play().catch(console.error)
-                }
-              }}
-              onPlay={() => {
-                console.log("Video is playing")
-                setCameraActive(true)
-              }}
-            />
-            
-            {/* Loading overlay */}
-            {cameraLoading && (
-              <div className="absolute inset-0 w-full aspect-video bg-gray-800 flex items-center justify-center min-h-[300px] z-20">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
-                  <p className="text-white text-sm">Starting camera...</p>
+          <div className="bg-black rounded-lg overflow-hidden shadow-lg border-2 border-gray-300 relative" style={{ minHeight: '300px' }}>
+            {/* Captured image preview - Show first if available */}
+            {imagePreview ? (
+              <div className="w-full aspect-video bg-gray-900 flex items-center justify-center min-h-[300px] relative">
+                <img 
+                  src={imagePreview} 
+                  alt="Captured Photo" 
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    console.error("Error loading image preview")
+                    setMessage("Error displaying captured image")
+                  }}
+                />
+                <div className="absolute top-2 left-2 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 z-40">
+                  <Camera size={12} />
+                  Photo Captured
                 </div>
               </div>
-            )}
-            
-            {/* Active camera overlay */}
-            {cameraActive && !cameraLoading && (
-              <div className="absolute top-2 right-2 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 z-10">
-                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                LIVE
-              </div>
-            )}
-            
-            {/* Inactive camera placeholder */}
-            {!cameraActive && !cameraLoading && (
-              <div className="absolute inset-0 w-full aspect-video bg-gray-200 flex items-center justify-center min-h-[300px]">
-                {imagePreview ? (
-                  <img src={imagePreview || "/placeholder.svg"} alt="Captured" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <Camera size={48} className="text-gray-400" />
-                    <p className="text-sm text-gray-500">Camera not active</p>
-                    <p className="text-xs text-gray-400">Camera is starting automatically...</p>
+            ) : (
+              <>
+                {/* Video element - always present for ref attachment */}
+                <video 
+                  ref={videoRef} 
+                  autoPlay 
+                  playsInline 
+                  muted
+                  className={`w-full h-full object-cover bg-black ${cameraActive ? '' : 'hidden'}`}
+                  style={{ 
+                    transform: 'scaleX(-1)', 
+                    minHeight: '300px',
+                    width: '100%',
+                    height: 'auto',
+                    display: cameraActive ? 'block' : 'none',
+                    visibility: cameraActive ? 'visible' : 'hidden',
+                    opacity: cameraActive ? 1 : 0
+                  }}
+                  onLoadedMetadata={() => {
+                    console.log("Video metadata loaded")
+                    if (videoRef.current) {
+                      videoRef.current.play().catch(console.error)
+                    }
+                  }}
+                  onPlay={() => {
+                    console.log("Video is playing")
+                    setCameraActive(true)
+                  }}
+                />
+                
+                {/* Loading overlay */}
+                {cameraLoading && (
+                  <div className="absolute inset-0 w-full aspect-video bg-gray-800 flex items-center justify-center min-h-[300px] z-20">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+                      <p className="text-white text-sm">Starting camera...</p>
+                    </div>
                   </div>
                 )}
-              </div>
+                
+                {/* Active camera overlay */}
+                {cameraActive && !cameraLoading && (
+                  <div className="absolute top-2 right-2 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 z-10">
+                    <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                    LIVE
+                  </div>
+                )}
+                
+                {/* Inactive camera placeholder */}
+                {!cameraActive && !cameraLoading && (
+                  <div className="absolute inset-0 w-full aspect-video bg-gray-200 flex items-center justify-center min-h-[300px]">
+                    <div className="flex flex-col items-center gap-2">
+                      <Camera size={48} className="text-gray-400" />
+                      <p className="text-sm text-gray-500">Camera not active</p>
+                      <p className="text-xs text-gray-400">Camera is starting automatically...</p>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
 

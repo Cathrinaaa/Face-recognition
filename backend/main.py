@@ -170,8 +170,8 @@ def check_in(image: UploadFile = File(...), db: Session = Depends(get_db)):
 
     student = students[best_match_idx]
 
-    # Check if already checked in today
-    current_time = datetime.now(timezone.utc)
+    # Check if already checked in today - use local time
+    current_time = datetime.now()
     today = current_time.date().isoformat()
     existing_attendance = (
         db.query(Attendance)
@@ -201,7 +201,7 @@ def check_in(image: UploadFile = File(...), db: Session = Depends(get_db)):
         "student_id": student.id,
         "student_name": f"{student.first_name} {student.last_name}",
         "year": student.year,
-        "time_in": attendance.time_in.isoformat() + "Z" if attendance.time_in else None,
+        "time_in": attendance.time_in.isoformat() if attendance.time_in else None,
         "confidence": confidence,
     }
 
@@ -223,7 +223,8 @@ def check_out(image: UploadFile = File(...), db: Session = Depends(get_db)):
 
     student = students[best_match_idx]
 
-    current_time = datetime.now(timezone.utc)
+    # Use local time for check-out
+    current_time = datetime.now()
     today = current_time.date().isoformat()
     attendance = (
         db.query(Attendance)
@@ -248,8 +249,8 @@ def check_out(image: UploadFile = File(...), db: Session = Depends(get_db)):
         "student_id": student.id,
         "student_name": f"{student.first_name} {student.last_name}",
         "year": student.year,
-        "time_out": attendance.time_out.isoformat() + "Z" if attendance.time_out else None,
-        "time_in": attendance.time_in.isoformat() + "Z" if attendance.time_in else None,
+        "time_out": attendance.time_out.isoformat() if attendance.time_out else None,
+        "time_in": attendance.time_in.isoformat() if attendance.time_in else None,
         "confidence": confidence,
     }
 
@@ -262,7 +263,7 @@ def get_attendance(
     days: int = 7,
 ):
     """Get attendance records for a student"""
-    start_date = (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat()
+    start_date = (datetime.now() - timedelta(days=days)).date().isoformat()
     records = (
         db.query(Attendance)
         .filter(Attendance.student_id == student_id, Attendance.date >= start_date)
@@ -280,7 +281,7 @@ def get_attendance_report(
     students = db.query(Student).all()
     report = []
 
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now().date().isoformat()
 
     for student in students:
         attendance = (
@@ -295,8 +296,8 @@ def get_attendance_report(
                 "name": f"{student.first_name} {student.last_name}",
                 "year": student.year,
                 "checked_in": attendance is not None,
-                "time_in": (attendance.time_in.isoformat() + "Z") if attendance and attendance.time_in else None,
-                "time_out": (attendance.time_out.isoformat() + "Z") if attendance and attendance.time_out else None,
+                "time_in": attendance.time_in.isoformat() if attendance and attendance.time_in else None,
+                "time_out": attendance.time_out.isoformat() if attendance and attendance.time_out else None,
             }
         )
 

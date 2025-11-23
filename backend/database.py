@@ -30,7 +30,7 @@ class User(Base):
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
 
 
 class Student(Base):
@@ -43,7 +43,7 @@ class Student(Base):
     email = Column(String, unique=True, index=True)
     face_encoding = Column(String)  # Stored as JSON string
     user_id = Column(Integer, index=True)  # Which user/admin created this
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
 
 
 class Attendance(Base):
@@ -51,7 +51,7 @@ class Attendance(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     student_id = Column(Integer, index=True)
-    time_in = Column(DateTime, default=datetime.utcnow)
+    time_in = Column(DateTime, default=datetime.now)
     time_out = Column(DateTime, nullable=True)
     date = Column(String, index=True)
 

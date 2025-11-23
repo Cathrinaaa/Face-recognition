@@ -305,9 +305,9 @@ export default function AttendanceTracking() {
 
   const formatDateTime = (timeStr: string | null) => {
     if (!timeStr) return ""
-    // Ensure UTC time is properly converted to local time
-    const utcTimeStr = timeStr.endsWith('Z') ? timeStr : timeStr + 'Z'
-    return new Date(utcTimeStr).toLocaleTimeString()
+    // Parse local time from database (no timezone conversion needed)
+    const date = new Date(timeStr)
+    return date.toLocaleTimeString()
   }
 
   return (

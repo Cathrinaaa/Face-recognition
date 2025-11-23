@@ -65,9 +65,8 @@ export default function AttendanceReport() {
 
   const formatTime = (timeStr: string | null) => {
     if (!timeStr) return "-"
-    // Ensure UTC time is properly converted to local time
-    const utcTimeStr = timeStr.endsWith('Z') ? timeStr : timeStr + 'Z'
-    const date = new Date(utcTimeStr)
+    // Parse local time from database (no timezone conversion needed)
+    const date = new Date(timeStr)
     // Format as local time to match what users see during check-in/check-out
     const hours = date.getHours().toString().padStart(2, '0')
     const minutes = date.getMinutes().toString().padStart(2, '0')
